@@ -4,10 +4,12 @@ There are several ways to setup the system.
 ##Running both Client and Cluster in the same process
 Sometimes you just have the need to spin up an integration environment. The Playground configurator will configure the `ActorSystem` to have some default configuration.
 
-     use system = ActorSystem.Configure()
-                            .Playground()
-                            .Register(Assembly.GetExecutingAssembly())
-                            .Done()
+```cs
+use system = ActorSystem.Configure()
+    .Playground()
+    .Register(Assembly.GetExecutingAssembly())
+    .Done()
+```
 
 ##Configuring your application as a Client
 To configure your application as only the client, you can configure the runtime as follows:
