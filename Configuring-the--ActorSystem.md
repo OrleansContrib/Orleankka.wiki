@@ -1,5 +1,4 @@
-#Configuring the ActorSystem
-
+#Setting up the `ActorSystem`
 There are several ways to setup the system.
 
 ##Running both Client and Cluster in the same process
