@@ -1,7 +1,7 @@
-#Setting up the `ActorSystem`
+# Setting up the ActorSystem
 There are several ways to setup the system.
 
-##Running both Client and Cluster in the same process
+## Running both Client and Cluster in the same process
 Sometimes you just have the need to spin up an integration environment. The Playground configurator will configure the `ActorSystem` to have some default configuration.
 
 ```cs
@@ -11,7 +11,7 @@ use system = ActorSystem.Configure()
     .Done()
 ```
 
-##Configuring your application as a Client
+## Configuring your application as a Client
 To configure your application as only the client, you can configure the runtime as follows:
 
     var config = new ClientConfiguration().LoadFromEmbeddedResource(typeof (Program),
@@ -22,7 +22,7 @@ To configure your application as only the client, you can configure the runtime 
                 .From(config)
                 .Register(typeof (ChatServer).Assembly)
                 .Done();
-##Configuring your application as a Cluster
+## Configuring your application as a Cluster
     var config = new ClientConfiguration().LoadFromEmbeddedResource(typeof (Program),
                 "Cluster.xml");
 
@@ -32,12 +32,12 @@ To configure your application as only the client, you can configure the runtime 
                 .Register(assembly)
                 .Done();
 
-#Ways to Configure the `ActorSystem`
-##From an Embedded Resource
+# Ways to Configure the `ActorSystem`
+
+## From an Embedded Resource
 You can load your Orleans configuration from an XML file embedded in an assembly.
 
 Add an XML file to your project and set the **Build Action** to `Embedded Resource` and set **Copy to Output Directory** to `Do not copy`.
 
     var config = new ClientConfiguration().LoadFromEmbeddedResource(typeof (Program),
                 "Client.xml");
-
