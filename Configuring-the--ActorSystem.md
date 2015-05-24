@@ -22,6 +22,7 @@ To configure your application as only the client, you can configure the runtime 
                 .From(config)
                 .Register(typeof (ChatServer).Assembly)
                 .Done();
+```
 ## Configuring your application as a Cluster
 ```cs
     var config = new ClientConfiguration().LoadFromEmbeddedResource(typeof (Program),
@@ -32,7 +33,7 @@ To configure your application as only the client, you can configure the runtime 
                 .From(config)
                 .Register(assembly)
                 .Done();
-
+```
 # Ways to Configure the `ActorSystem`
 
 ## From an Embedded Resource
@@ -42,3 +43,4 @@ Add an XML file to your project and set the **Build Action** to `Embedded Resour
 ```cs
     var config = new ClientConfiguration().LoadFromEmbeddedResource(typeof (Program),
                 "Client.xml");
+```
