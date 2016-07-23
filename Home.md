@@ -1,9 +1,8 @@
 Introduction
-- [[What is Orleankka|What-is-Orleankka?]]
-- [[Why Orleankka?|Introduction/Why-Orleankka]]
-- [[Getting Started|Introduction/Getting-Started]]
-- [[The Obligatory Hello World|Introduction/Hello-World]]
-- [[Use-Cases|Introduction/Use-Cases]]
+- [[What is Orleankka?|What-is-Orleankka?]]
+- [[Getting Started|Getting-Started]]
+- [[The Obligatory Hello World|The-Obligatory-Hello-World]]
+- [[Use-Cases|Use-Cases]]
 
 General
 - [[Terminology, Concepts|General/Terminology-Concepts]]
