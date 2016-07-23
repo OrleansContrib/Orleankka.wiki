@@ -1,0 +1,3 @@
+Orleankka is a functional API for Microsoft Orleans framework with distinct C# and F# language bindings. It is highly suitable for scenarios where having composable, uniform communication interface is preferable, such as: CQRS, event-sourcing, re-routing, FSM, etc.
+
+Besides improved language support, Orleannka features convinient configuration and hosting model with full support for embedded scenarios, such as client and server running within same process, and many other new features not currently present in Orleans' programming model.
