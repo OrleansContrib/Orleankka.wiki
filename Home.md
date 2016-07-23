@@ -1,5 +1,6 @@
 Introduction
 - [[What is Orleankka?|What-is-Orleankka?]]
+- [[Why Orleankka?|Why-Orleankka?]]
 - [[Getting Started|Getting-Started]]
 - [[The Obligatory Hello World|The-Obligatory-Hello-World]]
 - [[Use-Cases|Use-Cases]]
