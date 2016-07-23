@@ -34,6 +34,7 @@ Actors
 Observers
 - [[When to use|When-to-use]]
 - [[Observer References|Observer-References]]
+- [[Client side observable|Client-side-observable]]
 - [[Managing subscriptions|Managing-subscriptions]]
 - [[Example|Example]]
 
