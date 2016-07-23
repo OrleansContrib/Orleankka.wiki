@@ -84,7 +84,7 @@ namespace ConsoleApplication11
     public class GreetingActor : Actor
     {
         // Declare hander method for message type defined above
-        void On(Greet x) => Console.WriteLine("Hello {0}", greet.Who));
+        void On(Greet x) { Console.WriteLine("Hello {0}", greet.Who)); }
     }
 
     class Program
@@ -118,7 +118,7 @@ namespace ConsoleApplication11
 
     public class GreetingActor : Actor
     {
-        void On(Greet x) => Console.WriteLine("Hello {0}", greet.Who));
+        void On(Greet x) { Console.WriteLine("Hello {0}", greet.Who)); }
     }
 
     class Program
