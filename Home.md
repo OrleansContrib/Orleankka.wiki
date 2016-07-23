@@ -4,6 +4,7 @@ Introduction
 - [[Getting Started|Getting-Started]]
 - [[The Obligatory Hello World|The-Obligatory-Hello-World]]
 - [[Use-Cases|Use-Cases]]
+- [[Examples|Examples]]
 
 General
 - [[Terminology, Concepts|Terminology-Concepts]]
