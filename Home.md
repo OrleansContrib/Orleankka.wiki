@@ -17,7 +17,7 @@ Actors
 - [[Developing an actor|Actors/Developing-an-actor]]
 - [[Injecting dependencies|Actors/Injecting-dependencies]]
 - [[Receive handler|Actors/Receive-handler]]
-- [[Handlingmessages|Actors/Handling-messages]]
+- [[Handling messages|Actors/Handling-messages]]
     - [[Handler naming conventions|Actors/Dispatching-messages#Handler-naming-conventions]]
 - [[Actor Lifecycle|Actors/Actor-Lifecycle]]
 - [[Placement within a cluster|Actors/Placement-within-a-cluster]]
