@@ -8,26 +8,6 @@ Once we have our console application, we need to open up the Package Manager Con
 ```PM
 PM> Install-Package Orleankka
 ```
-
-Then we need to add the relevant using statements:
-
-```csharp
-using System;
-
-using Orleankka;
-using Orleankka.CSharp;
-
-namespace ConsoleApplication11
-{
-    class Program
-    {
-        static void Main(string[] args)
-        {
-        }
-    }
-}
-```
-
 ## Create your first actor
 
 First, we need to create a message type that our actor will respond to:
@@ -50,13 +30,6 @@ namespace ConsoleApplication11
             Who = who;
         }
         public string Who { get; }
-    }
-
-    class Program
-    {
-        static void Main(string[] args)
-        {
-        }
     }
 }
 ```
@@ -85,13 +58,6 @@ namespace ConsoleApplication11
     {
         // Declare hander method for message type defined above
         void On(Greet x) { Console.WriteLine("Hello {0}", greet.Who)); }
-    }
-
-    class Program
-    {
-        static void Main(string[] args)
-        {
-        }
     }
 }
 ```
