@@ -3,7 +3,6 @@ Introduction
 - [[Why Orleankka?|Why-Orleankka?]]
 - [[Getting Started (C#)|Getting-Started--(C#)]]
 - [[Getting Started (F#)|Getting-Started-(F#)]]
-- [[The Obligatory Hello World|The-Obligatory-Hello-World]]
 - [[Use-Cases|Use-Cases]]
 - [[Examples|Examples]]
 
