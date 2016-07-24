@@ -62,6 +62,12 @@ Deployment
 - [[On-Premise|Deployment/On-Premise]]
 - [[Service Fabric|Deployment/Service-Fabric]]
 
+Unit testing with TestKit
+- [[Getting Started|TestKit/Getting-Started]]
+- [[Mocks|TestKit/Mocks]]
+- [[Setting expectations|TestKit/Setting-expectations]]
+- [[Building custom DSL|TestKit/Building-custom-DSL]]
+
 Advanced
 - [[Optimize deep-copying|Advanced/Optimize-deep-copying]]
 - [[Dependency injection|Advanced/Dependency-injection]]
@@ -75,12 +81,6 @@ Utility
 - [[Dispatcher (C#)|Utility/Dispatcher]]
 - [[Command-Query DSL|Utility/Command-Query-DSL]]
 - [[TaskResult|Utility/TaskResult]]
-
-Unit testing with TestKit
-- [[Getting Started|TestKit/Getting-Started]]
-- [[Mocks|TestKit/Mocks]]
-- [[Setting expectations|TestKit/Setting-expectations]]
-- [[Building custom DSL|TestKit/Building-custom-DSL]]
 
 Information for Orleankka Developers
 - [[Bulding Orleankka|Dev/Building-Orleankka]]
