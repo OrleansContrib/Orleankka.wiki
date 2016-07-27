@@ -62,7 +62,7 @@ namespace ConsoleApplication11
 }
 ```
 
-Now it's time to consume our actor, we do so by configuring and starting `ActorSystem` and using `ActorOf` method to get proxy reference to our actor.
+Now it's time to consume our actor. We do so by configuring and starting `ActorSystem` and using `ActorOf` method to get proxy reference to our actor. For this tutorial we'll use playground actor system configuration suitable for demos, but in real project you will use more elaborate setups, you can learn about other possible deployment and configuration options in "Configuration" section.
 
 ```csharp
 using System;
