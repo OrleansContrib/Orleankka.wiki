@@ -2,7 +2,7 @@ This tutorial is intended to give an introduction to using Orleankka by creating
 
 ## Set up your project
 
-Start visual studio and create a new C# Console Application.
+Start Visual Studio and create a new C# Console Application.
 Once we have our console application, we need to open up the Package Manager Console and type:
 
 ```PM
@@ -16,7 +16,6 @@ First, we need to create a message type that our actor will respond to:
 using System;
 
 using Orleankka;
-using Orleankka.CSharp;
 
 namespace ConsoleApplication11
 {
@@ -40,10 +39,10 @@ Once we have the message type, we can create our actor:
 using System;
 
 using Orleankka;
-using Orleankka.CSharp;
 
 namespace ConsoleApplication11
 {
+    [Serializable]
     public class Greet
     {
         public Greet(string who)
@@ -57,7 +56,7 @@ namespace ConsoleApplication11
     public class GreetingActor : Actor
     {
         // Declare hander method for message type defined above
-        void On(Greet x) { Console.WriteLine("Hello {0}", greet.Who)); }
+        void On(Greet greet) { Console.WriteLine("Hello {0}", greet.Who); }
     }
 }
 ```
@@ -68,7 +67,7 @@ Now it's time to consume our actor. We do so by configuring and starting `ActorS
 using System;
 
 using Orleankka;
-using Orleankka.CSharp;
+using Orleankka.Playground;
 
 namespace ConsoleApplication11
 {
@@ -84,7 +83,7 @@ namespace ConsoleApplication11
 
     public class GreetingActor : Actor
     {
-        void On(Greet x) { Console.WriteLine("Hello {0}", greet.Who)); }
+        void On(Greet greet) { Console.WriteLine("Hello {0}", greet.Who); }
     }
 
     class Program
@@ -96,12 +95,12 @@ namespace ConsoleApplication11
                 // Use playground actor system configuration suitable for demos
                 .Playground()
                 // Use special extension method to register all actors in a given assembly
-                .CSharp(x => x.Register(Assembly.GetExecutingAssembly()))
-                .Done();   
+                .Register(Assembly.GetExecutingAssembly())
+                // Complete configuration and start actor system
+                .Done();
+
+            // Note: It can take several seconds to start an actor system
             
-            // Start the actor system
-            system.Start();
-             
             // Get a proxy reference to an actor.
             // You don't need to pre-create an actor -
             // it will be automatically activated by the system
@@ -109,7 +108,7 @@ namespace ConsoleApplication11
 
             // Send a message to the actor and 
             // wait until message is processed
-            greeter.Tell(new Greet("World")).Wait()
+            greeter.Tell(new Greet("World")).Wait();
             
             Console.ReadLine();
         }
