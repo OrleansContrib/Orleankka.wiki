@@ -31,12 +31,12 @@ Once we have the message type, we can define our Actor:
 ```fsharp
 // create the actor class
 type BankAccount() = 
-   inherit Actor<Message>() // tell the actor to respond on messages of type Message
+   inherit Actor<Message>() // tell the actor to respond to messages of type Message
   
    // represent a private local state of actor
    let mutable balance = 0
 
-   // this method will be called when message arrived
+   // this method will be called on message arrival
    override this.Receive message = task {
       match message with
       | Balance          -> return response(balance)
