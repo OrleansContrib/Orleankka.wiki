@@ -15,6 +15,7 @@ open System.Reflection
 open Orleankka                       // base types of Orleankka
 open Orleankka.FSharp                // additional API layer for F#
 open Orleankka.FSharp.Runtime        // Actor base class defined here
+```
 
 First, we need to define a message type that our actor will respond to:
 
