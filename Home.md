@@ -1,6 +1,6 @@
 Introduction
-- [[What is Orleankka?|What-is-Orleankka?]]
-- [[Why Orleankka?|Why-Orleankka?]]
+- [[What is Orleankka|What-is-Orleankka]]
+- [[Why Orleankka|Why-Orleankka]]
 - [[Getting Started (C#)|Getting-Started--(C#)]]
 - [[Getting Started (F#)|Getting-Started-(F#)]]
 - [[Use-Cases|Use-Cases]]
