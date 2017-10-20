@@ -1,49 +1,62 @@
 Introduction
-- [[What is Orleankka|What-is-Orleankka]]
-- [[Why Orleankka|Why-Orleankka]]
-- [[Getting Started (C#)|Getting-Started--(C#)]]
-- [[Getting Started (F#)|Getting-Started-(F#)]]
-- [[Use-Cases|Use-Cases]]
+- [[What is Orleankka?|What-is-Orleankka]]
+- [[Why Orleankka?|Why-Orleankka]]
+- [[Prerequisites|Prerequisites]]
+- [[Getting started (C#)|Getting-Started-CSharp]]
+- [[Getting started (F#)|Getting-Started-FSharp]]
 - [[Examples|Examples]]
 
+Comparison with Orleans
+- [[Concept mappings|Comparison/Concept-mappings]]
+- [[Feature support|Comparison/Feature-support]]
+
 General
-- [[Terminology, Concepts|Terminology-Concepts]]
-- [[What is an Actor?|What-is-an-Actor]]
-- [[What is a Message?|What-is-a-Message]]
-- [[Language Bindings|Language-Bindings]]
-- [[Actor System|Actor-System]]
+- [[Terminology, concepts|General/Terminology-Concepts]]
+- [[Actor Systems|General/Actor-Systems]]
+- [[What is an Actor?|General/What-is-an-Actor]]
+- [[What is a Message?|General/What-is-a-Message]]
+   - [[Serialization|General/Messages-Serialization]]
+   - [[Immutability|General/Messages-Immutability]]
+- [[Language bindings|General/Language-Bindings]]
 
 Actors
-- [[Actor References and Paths|Actor-References-and-Paths]]
-- [[Developing an actor|Developing-an-actor]]
-- [[Injecting dependencies|Injecting-dependencies]]
-- [[Receive handler|Receive-handler]]
-- [[Handling messages|Handling-messages]]
-    - [[Handler naming conventions|Dispatching-messages#Handler-naming-conventions]]
-- [[Actor Lifecycle|Actor-Lifecycle]]
-- [[Placement within a cluster|Placement-within-a-cluster]]
-- [[Timers|Timers]]
-- [[Reminders|Reminders]]
-- [[Reentrant messages|Reentrant-messages]]
-- [[Controlling activation lifetime|Controlling-activation-lifetime]]
-- [[Keep alive timeout|Keep-alive-timeout]]
-- [[Typed Actors|Typed-Actors]]
-- [[Autorun|Autorun]]
-- [[Sticky actors|Sticky-actors]]
-- [[Workers|Worker-actors]]
+- [[Actor References and Paths|Actors/Actor-References-and-Paths]]
+- [[Developing an actor|Actors/Developing-an-actor]]
+- [[Injecting dependencies|Actors/Injecting-dependencies]]
+- [[Receive handler|Actors/Receive-handler]]
+- [[Handling messages|Actors/Handling-messages]]
+    - [[Handler naming conventions|Actors/Handler-naming-conventions]]
+- [[Actor lifecycle|Actors/Actor-Lifecycle]]
+- [[Placement within a cluster|Actors/Placement-within-a-cluster]]
+- [[Timers|Actors/Timers]]
+- [[Reminders|Actors/Reminders]]
+- [[Reentrant messages|Actors/Reentrant-messages]]
+- [[Controlling activation lifetime|Actors/Controlling-activation-lifetime]]
+- [[Keep alive timeout|Actors/Keep-alive-timeout]]
+- [[Typed actors|Actors/Typed-Actors]]
+- [[Autorun|Actors/Autorun]]
+- [[Stickyness|Actors/Sticky-actors]]
+- [[Workers|Actors/Worker-actors]]
+- [[Switchable behaviors with finite state machines|Actors/FSM]]
 
 Observers
-- [[When to use|When-to-use]]
-- [[Observer References|Observer-References]]
-- [[Client side observable|Client-side-observable]]
-- [[Managing subscriptions|Managing-subscriptions]]
-- [[Example|Example]]
+- [[When to use|Observers/When-to-use]]
+- [[Observer References|Observers/Observer-References]]
+- [[Client side observable|Observers/Client-side-observable]]
+- [[Managing subscriptions|Observers/Managing-subscriptions]]
+- [[Example|Observers/Example]]
 
 Streams
 - [[Stream References and Paths|Streams/Stream-References-and-Paths]]
 - [[Subscribing to stream|Streams/Subscribing-to-stream]]
 - [[Declarative stream subscriptions|Streams/Declarative-stream-subscriptions]]
 - [[Stream filters|Streams/Stream-filters]]
+- [[Example|Streams/Example]]
+
+Interceptors:
+- [[Actor invocations|Interceptors/ActorInvoker]]
+- [[ActorRef invocations|Interceptors/ActorRefInvoker]]
+- [[Example|Interceptors/Example]]
 
 Cluster
 - [[Running code during the boot|Cluster/Running-code-during-the-boot]]
@@ -51,10 +64,12 @@ Cluster
 - [[Initializing from Orleans configuration xml|Cluster/Initializing-from-Orleans-configuration-xml]]
 
 Configuration
+- [[How-to|Configuration/How-to]]
 - [[Client/Server|Configuration/Client-Server]]
     - [[Managing disconnects|Configuration/Client-Server#Managing-Disconnects]]
 - [[Embedded|Configuration/Embedded]]
 - [[Playground|Configuration/Playground]]
+- [[Dependency injection|Configuration/Dependency-injection]]
 
 Deployment
 - [[Azure Cloud Services|Deployment/Azure-Cloud-Services]]
@@ -67,15 +82,6 @@ Unit testing with TestKit
 - [[Mocks|TestKit/Mocks]]
 - [[Setting expectations|TestKit/Setting-expectations]]
 - [[Building custom DSL|TestKit/Building-custom-DSL]]
-
-Advanced
-- [[Optimize deep-copying|Advanced/Optimize-deep-copying]]
-- [[Dependency injection|Advanced/Dependency-injection]]
-
-Low-level api:
-- [[Endpoint configuration|Low/Endpoint-configuration]]
-- [[Custom registration hooks|Low/Custom-registration-hooks]]
-- [[Creating custom binding|Low/Creating-custom-binding]] 
 
 Utility
 - [[Dispatcher (C#)|Utility/Dispatcher]]
