@@ -64,7 +64,7 @@ Cluster
 - [[Initializing from Orleans configuration xml|Cluster/Initializing-from-Orleans-configuration-xml]]
 
 Configuration
-- [[How-to|Configuration/How-to]]
+- [How-to](Configuration/How-to)
 - [[Client/Server|Configuration/Client-Server]]
     - [[Managing disconnects|Configuration/Client-Server#Managing-Disconnects]]
 - [[Embedded|Configuration/Embedded]]
