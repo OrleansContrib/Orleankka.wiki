@@ -21,3 +21,7 @@ There no api changes here except minor configuration differences. This is basica
 If you use declarative stream subcriptions feature you need to:
 - For TCP streaming (SMS), use `UseSimpleMessageStreamProvider("sms", o => o.Configure(x => x.FireAndForgetDelivery = false));` method
 - For azure queue streams or any other persistent streams (event hub, etc) - use native registration methods on `ISiloHostBuilder` and `IClientBuilder` respectively. Then register names of the providers in cluster actor system by using `RegisterPersistentStreamProviders("name1", "name2")` method. See example for azure queue stream provider [here](https://github.com/OrleansContrib/Orleankka/blob/8a92d2d37c166e1b25ab2b929694fc719329888f/Source/Orleankka.Tests/Testing/TestActions.cs#L48)  
+
+## 2.0.0-transitional-003
+
+Dashboard integration was fixed and fully tested against 2.0.5
