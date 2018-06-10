@@ -4,7 +4,7 @@ It might be hard to migrate huge codebase from Orleankka 1.5 to Orleankka 2.0 in
 
 There is a special **2.0.0-transitional-XXX** version of Orleankka's packages which you can use to smooth the migration. The idea behind transitional packages is to keep the change surface area small and not feel overwhelmed with _so many changes at  once_. 
 
-Start from `2.0.0-transitional-002` and then update iteratively. Each new transitional version will be removing a single feature (that will be documented), keeping all changes in one iteration similar and small. At least this is the plan. The full list of removed features (from 1.5 to 2.0) can be found [here](https://github.com/OrleansContrib/Orleankka/releases/tag/2.0.0).
+Start from `2.0.0-transitional-004` and then update iteratively. Each new transitional version will be removing a single feature (that will be documented), keeping all changes in one iteration similar and small. At least this is the plan. The full list of removed features (from 1.5 to 2.0) can be found [here](https://github.com/OrleansContrib/Orleankka/releases/tag/2.0.0).
 
 ## 2.0.0-transitional-002
 
@@ -25,3 +25,7 @@ If you use declarative stream subcriptions feature you need to:
 ## 2.0.0-transitional-003
 
 Dashboard integration was fixed and fully tested against 2.0.5
+
+## 2.0.0-transitional-004
+
+Fixed weird issue with orleans codegen not being able to find auto-generated interface assembly
