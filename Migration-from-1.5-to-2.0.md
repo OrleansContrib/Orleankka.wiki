@@ -29,3 +29,7 @@ Dashboard integration was fixed and fully tested against 2.0.5
 ## 2.0.0-transitional-004
 
 Fixed weird issue with orleans codegen not being able to find auto-generated interface assembly
+
+## 2.0.0-transitional-007
+
+Added support for using multiple clients with different set of actor interfaces in the same process
