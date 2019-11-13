@@ -33,3 +33,7 @@ Fixed weird issue with orleans codegen not being able to find auto-generated int
 ## 2.0.0-transitional-007
 
 Added support for using multiple clients with different set of actor interfaces in the same process
+
+## 2.0.0-transitional-008
+
+Minor bugfix release
