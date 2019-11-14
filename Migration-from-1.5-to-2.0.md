@@ -1,10 +1,12 @@
-## Transitional version
+# Transitional version
 
-It might be hard to migrate huge codebase from Orleankka 1.5 to Orleankka 2.0 in a one shot, so we prepared an alternative migration procedure you can follow to change/fix the code incrementally.
+It might be hard to migrate huge codebase from Orleankka 1.5 to Orleankka 2.0 in a one-shot, so we prepared an alternative migration procedure you can follow to change/fix the code incrementally.
 
 There is a special **2.0.0-transitional-XXX** version of Orleankka's packages which you can use to smooth the migration. The idea behind transitional packages is to keep the change surface area small and not feel overwhelmed with _so many changes at  once_. 
 
-Start from `2.0.0-transitional-004` and then update iteratively. Each new transitional version will be removing a single feature (that will be documented), keeping all changes in one iteration similar and small. At least this is the plan. The full list of removed features (from 1.5 to 2.0) can be found [here](https://github.com/OrleansContrib/Orleankka/releases/tag/2.0.0).
+Start from `2.0.0-transitional-004` and then update iteratively. Each new transitional version will be removing a single feature or changing a single api, keeping all changes in one iteration similar and small. The guidelines and advice will be given for each change, either on how to replicate the removed feature or how to proceed with the api refactoring.
+
+After each transition (transitional version upgrade), run all tests, check on staging environment, deploy on production. That will make troubleshooting and in case of problems rollback, easier.
 
 ## 2.0.0-transitional-002
 
@@ -36,4 +38,80 @@ Added support for using multiple clients with different set of actor interfaces 
 
 ## 2.0.0-transitional-008
 
-Minor bugfix release
+Minor bugfix release you can skip and go directly to 010
+
+## 2.0.0-transitional-009
+
+Incomplete api change release you need to skip and go directly to 010
+
+## 2.0.0-transitional-010
+
+Migrating to this version will make most of your efforts since it brings you closer the one of the major breaking changes that was done in Orleankka 2.x - removal of code generation for grain interfaces and classes. If you try to migrate to Orlenkka 2.x final by skipping this version it may have severe effects on your production environment so you should be aware why it's important. 
+
+### Introduction
+
+As you may know the standard way in Orleans to implement actors is to create a grain interface with methods and grain class that implements it. Then clients can invoke actor code by calling methods on this interface. This makes sense for Orleans object-oriented model of communication but not so much for Orleankka's functional actor api. Orleankka is message-based and all actor interfaces have the same shape - just a few standard methods taking single object argument (message) as a parameter. I thought why creating all these interfaces if they equal, we can just codegen those at runtime! 
+
+Another problem was that base grain class provided by Orleans had a somewhat dirty api at that time (the project was immature) and since I'm an adept of a POCO-based approach, where grain infrastructure had to be clearly separated from user business code, I have created a layer of indirection - actor shell grain which was exposing clean, unit-testable api, hiding some of the ugly parts of Orleans. To implement this the codegen was extended to also auto-generate the grain shell class (implementing auto-generated grain interface) that was delegating all the work to actual POCO-like class (Actor)
+
+Both ideas turned out to be stupid as I was constantly battling with the framework, the feature set was lagging behind upstream and there were millions of other problems with this approach. Lessons learned - don't hide (fight) the framework! 
+
+So I made a decision to fix this situation and in 2.x version of Orleankka get rid of code generation in favor of native grain interfaces and base classes. Unfortunately, this led to a major breaking change. In 1.x auto-generated interfaces/classes were having path like Fun.X where X was either the actor type name (if ActorType attribute was used) or the full interface (if actor has custom IActor interface)/class path.
+
+Now the only safe way to migrate live cluster from 1.x to 2.0 is to have the exact same interface/class names/paths as were auto-generated. Otherwise, the message routing will be broken until full cluster update. But what's more critical is that external services such as reminder service may store grain identity and they will be permanently broken delivering messages into a void. At the moment Orleans services don't provide an api to fix the aftermath, but luckily for all 1.x users there exists a workaround - `TypeCodeOverride`. 
+
+### The (grand) FIX
+
+In Orleans, the actual identity of a grain interface or class is just an integer code, a hash computed from the full path (name). Since being a calculated hash it's possible to run into hash collisions and so Orleans team wisely added support for overriding the hash by placing special `TypeCodeOverride` on the grain interface/class.  
+
+The question is how do you know what type code was computed? This is actually easy - look into Orleans log. During silo startup, Orleans prints all registered grain interfaces and classes along with type codes. Search for the following:
+
+```
+info: Orleans.Runtime.GrainTypeManager[101711]
+      Loaded grain type summary for 12 types:
+      Grain class Fun.Fun.Api [-1093717963 (0xBECF3035)] from Orleankka.Auto.Implementations.dll implementing interfaces: Orleans.IRemindable [-831689659 (0xCE6D6C45)], Fun.IApi [428485482 (0x198A2B6A)], Orleankka.Core.IActorEndpoint [-1771180915 (0x966DEC8D)], Orleans.IGrainWithStringKey [-1277021679 (0xB3E23211)]
+      Grain class Fun.Demo.Fun.Demo.ITopic [348193966 (0x14C104AE)] from Orleankka.Auto.Implementations.dll implementing interfaces: Orleans.IRemindable [-831689659 (0xCE6D6C45)], Fun.Demo.IITopic [433931250 (0x19DD43F2)], Orleankka.Core.IActorEndpoint [-1771180915 (0x966DEC8D)], Orleans.IGrainWithStringKey [-1277021679 (0xB3E23211)]
+  ```
+
+Make a copy of this list. Here you can see type codes for grain interface and class. You will need both. For example, the type codes for IApi actor would be: 
+- Class -> -1093717963
+- Interface -> 428485482
+
+And resulting code changes respectively would be:
+```cs
+[TypeCodeOverride(428485482)]
+public interface IApi : IActor {}
+
+[TypeCodeOverride(-1093717963)]
+public class Api : Actor, IApi {}
+
+```
+
+That is it. You will need to repeat it for every actor interface/pair in your project. Be careful to not misuse the numbers. Don't make any other changes before completing this procedure. 
+
+**NOTE:** If you'll be introducing new actor types while on this version do not forget to repeat this process for them or you may run into troubles later. The better approach will be to use TypeCodeOverride from the beginning. Just fabricate any unique integer, the number doesn't really matter, it just needs to be unique. May save you from troubles in the future.
+
+**WARNING!** If you didn't have a custom interface previously defined for your actor class (yes, Orleankka 1.x was allowing this) you will need extra care. Read on this below.
+
+Interfaceless actors
+====================
+
+In Orleankka 1.x it was not required to define custom actor interface (IActor) since actor interfaces were auto-generated and it was possible to obtain an actor reference by actor class type or by string-based actor type alias. This version introduces a requirement that each actor class should have a custom actor interface defined as in Orleankka 2.x. You will need to explicitly declare custom IActor derived interface for each actor class if it's not present already.
+
+Beware, that while you didn't declare the custom actor interface the one was still auto-generated by Orleankka! So all of the previous advice on type codes still apply. Look into logs, figure out what type code was associated with an auto-generated interface and put it in `[TypeCodeOverride]` attribute for that newly created explicit custom actor interface.
+
+**TIP:** You can quickly extract an interface by using R#. Just place the cursor on actor class name and press Ctrl-Shift-R (Refactor This), then press X or select Extract Interface in the context menu. Make sure you didn't forget to specify IActor to be implemented by that custom interface. 
+
+**WARNING!** Even if you put the same type code that was associated with auto-generated interface, there still could be places where code was relying on serialized GrainReference string. This may lead to subtle bugs. As an example, while updating Orleankka test project, the introduction of explicit actor interfaces broke storage provider tests due to the changed grain reference key string. Previously, grain reference was having full type name in Fun. namespace as interface name, while the newly introduced interface was in a different namespace. If that is an issue just replicate the full path of auto-generated interface.
+
+### ActorType("foo")
+
+The actor type codes act as aliases for actor interface types. This version introduces one more breaking change, requiring this attribute to be placed only on a custom actor interface. If you've been using interfaceless actors just move it from the actor class to a custom actor interface declaration.
+
+### Actor references
+
+The last step is to check whether all invocations to `ActorSystem.ActorOf<T>`/`ActorSystem.WorkerOf<T>`/`ActorSystem.TypedActorOf<T>`/etc actually have custom actor interface specified for generic constraint. Since C# doesn't support `interface` generic constraint it's possible by error to specify an actor class that implements `IActor` as generic type target instead of custom actor interface and that will satisfy the compiler. The outcome of such a mistake is application failing at the run time, so apply extra care and check all invocations.
+
+### FINAL CAUTION
+
+Once you applied type codes everywhere, created missing custom actor interfaces and fixed all actor reference invocations - run all existing tests, deploy on staging environment (if you have it) and check! If everything is ok - deploy on production environment. If nothing is broken - you're done and may upgrade to a next transitional release! 
