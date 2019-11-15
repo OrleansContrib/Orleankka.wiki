@@ -62,6 +62,8 @@ Now the only safe way to migrate live cluster from 1.x to 2.0 is to have the exa
 
 ### The (grand) FIX
 
+ATTENTION: At the time of writing this (11/15/2019) Orleans codegen has bug in `TypeCodeOverride` handling - it ignores negative values but they are possible. Check this [issue](https://github.com/dotnet/orleans/issues/6114) for current status.
+
 In Orleans, the actual identity of a grain interface or class is just an integer code, a hash computed from the full path (name). Since being a calculated hash it's possible to run into hash collisions and so Orleans team wisely added support for overriding the hash by placing special `TypeCodeOverride` on the grain interface/class.  
 
 The question is how do you know what type code was computed? This is actually easy - look into Orleans log. During silo startup, Orleans prints all registered grain interfaces and classes along with type codes. Search for the following:
