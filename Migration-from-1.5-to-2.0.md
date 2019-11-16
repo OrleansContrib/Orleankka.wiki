@@ -117,3 +117,26 @@ The last step is to check whether all invocations to `ActorSystem.ActorOf<T>`/`A
 ### FINAL CAUTION
 
 Once you applied type codes everywhere, created missing custom actor interfaces and fixed all actor reference invocations - run all existing tests, deploy on staging environment (if you have it) and check! If everything is ok - deploy on production environment. If nothing is broken - you're done and may upgrade to a next transitional release! 
+
+## 2.0.0-transitional-011
+
+This version removes the `[Interleave]` attribute in favor of native `[MayInterleave]` attribute. To specify which message types could be interleaved you will need to create a public static predicate function. Example refactoring:
+
+```cs
+/// before
+
+[Interleave(typeof(Foo))]
+[Interleave(typeof(Bar))]
+public class MyActor : Actor, IMyActor {
+}
+
+/// 2.0.0-transitional-011
+
+using Orleans.Concurrency;
+
+[MayInterleave(nameof(IsReentrant))]
+public class MyActor : Actor, IMyActor {
+   public static bool IsReentrant(object msg) => msg is Foo || msg is Bar;
+}
+
+
