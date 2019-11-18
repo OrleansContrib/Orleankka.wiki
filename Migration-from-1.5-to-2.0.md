@@ -138,5 +138,47 @@ using Orleans.Concurrency;
 public class MyActor : Actor, IMyActor {
    public static bool IsReentrant(object msg) => msg is Foo || msg is Bar;
 }
+```
 
+## 2.0.0-transitional-012
 
+`[ActorType]` attribute has gone. For the greater good. The reason is simple: since Orleankka 2.x relies on native grain interfaces, it doesn’t give anything more than just a simple alias. There is no way to make Orleans respect it, the framework will be routing messages using grain interface path. So to remove confusion I removed the attribute.
+
+If you still need that naming indirection (perhaps you're using dynamic actor type selection or was using it for storage purposes), you can create simple helper to translate between string actor code and interface type:
+
+```cs
+
+static class ActorTypeMap
+{
+  
+    static Dictionary<string, Type> byCode = new Dictionary<string, Type>();
+    static Dictionary<Type, string> byType = new Dictionary<Type, string>();
+
+    static ActorTypeMap()
+    {
+       Add<IFoo>("foo");
+
+       void Add<T>(string code) where T : IActor
+       {
+           byCode.Add(code, typeof(T));
+           byType.Add(typeof(T), code);
+
+       }
+    }
+}
+
+```
+
+Alternatively, you may introduce your own ActorType attribute and populate this map by scanning assemblies at startup. Choose your weapon!
+
+### Other notable api changes
+
+`ActorPath.Type` has been renamed to `ActorPath.Interface` and now it stores the full path of the actor interface (namespace + name).
+
+`ActorPath.From(string type, string id)` has been removed. Instead of `ActorPath.From("Api", "facebook")` use `ActorPath.For<IApi>("facebook")` or `ActorPath.For(typeof(TActor), id)` methods.
+
+`ActorPathExtensions.ToActorPath` has been removed in favor of `ActorPath.For<T>`.
+
+As a consequence of actor type removal, all of the `ActorSystem` extension methods for acquiring actor references (`ActorOf`/`WorkerOf`/`TypedActorOf`/etc) now require actor interface type to be specified instead of a string type name.
+
+*WARNING*: Make sure you've tested all places where code was using actor type. Storage providers, serialization, etc. Grain references and actor paths will now be pointing to the full path of the custom actor interface!
