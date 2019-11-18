@@ -181,4 +181,4 @@ Alternatively, you may introduce your own ActorType attribute and populate this 
 
 As a consequence of actor type removal, all of the `ActorSystem` extension methods for acquiring actor references (`ActorOf`/`WorkerOf`/`TypedActorOf`/etc) now require actor interface type to be specified instead of a string type name.
 
-*WARNING*: Make sure you've tested all places where code was using actor type. Storage providers, serialization, etc. Grain references and actor paths will now be pointing to the full path of the custom actor interface!
+**WARNING**: Make sure you've tested all places where code was using actor type. Storage providers, serialization, etc. Grain references and actor paths will now be pointing to the full path of the custom actor interface!
