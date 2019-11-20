@@ -182,3 +182,19 @@ Alternatively, you may introduce your own ActorType attribute and populate this 
 As a consequence of actor type removal, all of the `ActorSystem` extension methods for acquiring actor references (`ActorOf`/`WorkerOf`/`TypedActorOf`/etc) now require actor interface type to be specified instead of a string type name.
 
 **WARNING**: Make sure you've tested all places where code was using actor type. Storage providers, serialization, etc. Grain references and actor paths will now be pointing to the full path of the custom actor interface!
+
+## 2.0.0-transitional-013
+Behavior.Fire, RequestOrigin ...
+
+## 2.0.0-transitional-014
+Remove Autorun - show example in code
+
+## 2.0.0-transitional-015
+Remove Bootstrapper - show example in code 
+also -> http://dotnet.github.io/orleans/Documentation/clusters_and_clients/silo_lifecycle.html#example
+
+## 2.0.0-transitional-016
+Remove KeepAlive - http://dotnet.github.io/orleans/Documentation/clusters_and_clients/configuration_guide/activation_garbage_collection.html#configuration
+
+## 2.0.0-transitional-017
+Remove Sticky - point to example code in tests
