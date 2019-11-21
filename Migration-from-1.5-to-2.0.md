@@ -316,3 +316,25 @@ public class TestActor : Actor, ITestActor
 
 
 For complete example check out this [test](https://github.com/OrleansContrib/Orleankka/blob/9e59d24d60a888fb5a1852499e228f1b3d98b930/Source/Orleankka.Tests/Features/Storage_provider_facet.cs)
+
+## 2.0.0-transitional-020
+
+The tiny but important change in this version is the alignment of signatures between transitional and 2.x (Orleans native) for callback method specified in `[MayInterleave]` attribute. 
+
+```cs
+/// BEFORE
+[MayInterleave(nameof(IsReentrant))]
+class TestActor : Actor, ITestActor
+{
+    public static bool IsReentrant(object msg) => msg is ReentrantMessage;
+}
+
+/// AFTER
+[MayInterleave(nameof(IsReentrant))]
+class TestActor : Actor, ITestActor
+{
+    public static bool IsReentrant(InvokeMethodRequest req) => req.Message(x => x is ReentrantMessage);
+}
+```
+
+Note, there is a special helper method used to extract the message from `InvokeMethodRequest` and fulfill the predicate. It works with all kinds of requests, including messages received via streams. It also features automatic unwrapping of Immutable.
