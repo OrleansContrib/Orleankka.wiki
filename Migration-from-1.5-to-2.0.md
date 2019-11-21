@@ -196,8 +196,7 @@ This release removes support for `RequestOrigin` info and respectively removes s
 In this version, the `Autorun` feature has been removed. Hopefully, nobody was using it and nobody will be crying for it:) You can easily replace the functionality of this feature by using the startup task and custom activation message. See example [here](https://github.com/OrleansContrib/Orleankka/commit/97c1c116bc9e226375e13af9bac8bd5d467f5f6d)
 
 ## 2.0.0-transitional-015
-Remove Bootstrapper - show example in code 
-also -> http://dotnet.github.io/orleans/Documentation/clusters_and_clients/silo_lifecycle.html#example
+`Bootstrapper` is gone in favor of native startup tasks (silo lifecycle participants). For more information check Orleans [docs](http://dotnet.github.io/orleans/Documentation/clusters_and_clients/silo_lifecycle.html#example). In short, to replace the functionality of `Bootstrapper` use `AddStartupTask` extension method available for `ISiloHostBuilder`. To get an instance of `IActorSystem` use `IServiceProvider` which is passed as a parameter to a startup task (ie `services.GetService<IActorSystem>()`.
 
 ## 2.0.0-transitional-016
 Remove KeepAlive - http://dotnet.github.io/orleans/Documentation/clusters_and_clients/configuration_guide/activation_garbage_collection.html#configuration
