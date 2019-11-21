@@ -192,7 +192,8 @@ This release removes support for `RequestOrigin` info and respectively removes s
 `ActorBehaviorExtensions` used for mocking/testing behaviors were removed from `TestKit`. Now you can call `HandleActivate`/`HandleDeactivate`/`HandleReceive`/`HandleReminder` directly on actor behavior.
 
 ## 2.0.0-transitional-014
-Remove Autorun - show example in code
+
+In this version, the `Autorun` feature has been removed. Hopefully, nobody was using it and nobody will be crying for it:) You can easily replace the functionality of this feature by using the startup task and custom activation message. See example [here](https://github.com/OrleansContrib/Orleankka/commit/97c1c116bc9e226375e13af9bac8bd5d467f5f6d)
 
 ## 2.0.0-transitional-015
 Remove Bootstrapper - show example in code 
