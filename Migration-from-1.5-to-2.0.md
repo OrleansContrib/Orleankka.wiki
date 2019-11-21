@@ -187,6 +187,10 @@ As a consequence of actor type removal, all of the `ActorSystem` extension metho
 
 This release removes support for `RequestOrigin` info and respectively removes support for sending messages to self via `ActorBehavior.Fire`. The added value of `Fire` was automatic recognition of a situation when a message needs to be sent via `Self` or could just be handled directly. Basically, it was detecting the case when code was running inside a timer callback. This was handy but the complexity of intrisic mechanics wasn't warranting the presence of this feature. So no more magic. To replace the semantics of `Fire` use `Self.Ask<>/Tell/Notify` when inside timer callback, otherwise call `ActorBehavior.HandleReceive` directly.
 
+### Other notable changes
+
+`ActorBehaviorExtensions` used for mocking/testing behaviors were removed from `TestKit`. Now you can call `HandleActivate`/`HandleDeactivate`/`HandleReceive`/`HandleReminder` directly on actor behavior.
+
 ## 2.0.0-transitional-014
 Remove Autorun - show example in code
 
