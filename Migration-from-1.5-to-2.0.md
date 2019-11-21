@@ -184,7 +184,8 @@ As a consequence of actor type removal, all of the `ActorSystem` extension metho
 **WARNING**: Make sure you've tested all places where code was using actor type. Storage providers, serialization, etc. Grain references and actor paths will now be pointing to the full path of the custom actor interface!
 
 ## 2.0.0-transitional-013
-Behavior.Fire, RequestOrigin ...
+
+This release removes support for `RequestOrigin` info and respectively removes support for sending messages to self via `ActorBehavior.Fire`. The added value of `Fire` was automatic recognition of a situation when a message needs to be sent via `Self` or could just be handled directly. Basically, it was detecting the case when code was running inside a timer callback. This was handy but the complexity of intrisic mechanics wasn't warranting the presence of this feature. So no more magic. To replace the semantics of `Fire` use `Self.Ask<>/Tell/Notify` when inside timer callback, otherwise call `ActorBehavior.HandleReceive` directly.
 
 ## 2.0.0-transitional-014
 Remove Autorun - show example in code
