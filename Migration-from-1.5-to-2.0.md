@@ -204,3 +204,71 @@ In this version, the `Autorun` feature has been removed. Hopefully, nobody was u
 ## 2.0.0-transitional-017
 
 `Sticky` actors feature has been removed. What was that for? Previously, if you put `[Sticky]` attribute on the actor the runtime was making sure that once this actor is activated it will stick into memory forever, ie will be alive all the time. This was done by setting infinite grain collection age for this actor type and by registering (and handling) upon actor activation a special reminder (with a minimum allowed frequency), which was creating the illusion of *stickiness*. It was a handy feature for all sorts of pollers, per-silo caches. etc but it's nothing special and could be easily replicated by few lines of code. Chek example [here](https://github.com/OrleansContrib/Orleankka/blob/1958dba85a2e862c72492c59555ec1e311c91456/Source/Orleankka.Tests/Features/Sticky_actors.cs).
+
+## 2.0.0-transitional-018
+
+`ActorActivator` is gone! Use native `IGrainActivator` as an actor factory. Yes, this version provides support for creating `Actor` instances using native actor activator api (and/or built-in DI container). However, for this to work properly you need to implement an activator in a special way. 
+1. You should register it as a singleton in the service collection, same as with `ActorActivator`
+2. You should fallback to `DefaultGrainActivator` for resolving/releasing non-actor instances
+
+Example ([full version](https://github.com/OrleansContrib/Orleankka/blob/e596a59a6143302ceb5b244d56797bc7051bb546/Source/Demo.App/DI.cs)):
+
+```cs
+
+/// BEFORE
+
+class DI : IActorActivator
+{
+    ...
+
+    public Actor Activate(Type type, string id, IActorRuntime runtime, Dispatcher dispatcher)
+    {
+        if (type == typeof(Api))
+            return new Api(new ObserverCollection(), ApiWorkerFactory.Create(id));
+
+        if (type == typeof(Topic))
+            return new Topic(storage);
+
+        throw new InvalidOperationException($"Unknown actor type: {type}");
+    }
+}
+
+/// AFTER
+class DI : IGrainActivator
+{
+    readonly IServiceProvider services;
+    readonly DefaultGrainActivator activator;
+
+    public DI(IServiceProvider services)
+    {
+        this.services = services;
+        activator = new DefaultGrainActivator(services);
+    }
+
+    public object Create(IGrainActivationContext context)
+    {
+        var type = context.GrainType;
+        var id = context.GrainIdentity.PrimaryKeyString;
+
+        if (!typeof(Actor).IsAssignableFrom(type))
+            return activator.Create(context);
+
+        if (type == typeof(Api))
+            return new Api(new ObserverCollection(), ApiWorkerFactory.Create(id));
+
+        if (type == typeof(Topic))
+            return new Topic(services.GetService<ITopicStorage>());
+
+        throw new InvalidOperationException($"Unknown actor type: {type}");
+    }
+
+    public void Release(IGrainActivationContext context, object grain) 
+    {
+        if (!typeof(Actor).IsAssignableFrom(context.GrainType))
+            activator.Release(context, grain);
+    }
+}
+
+```
+
+Built-in dependency injection [works](https://github.com/OrleansContrib/Orleankka/tree/da99608c4adc0c2638b11291831eaee966fe1e74/Source/Example.DependencyInjection.Native) without any additional setup. For integration with 3rd party DI containers see this [example](https://github.com/OrleansContrib/Orleankka/tree/da99608c4adc0c2638b11291831eaee966fe1e74/Source/Example.DependencyInjection.Autofac).
