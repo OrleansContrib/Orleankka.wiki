@@ -272,3 +272,47 @@ class DI : IGrainActivator
 ```
 
 Built-in dependency injection [works](https://github.com/OrleansContrib/Orleankka/tree/da99608c4adc0c2638b11291831eaee966fe1e74/Source/Example.DependencyInjection.Native) without any additional setup. For integration with 3rd party DI containers see this [example](https://github.com/OrleansContrib/Orleankka/tree/da99608c4adc0c2638b11291831eaee966fe1e74/Source/Example.DependencyInjection.Autofac).
+
+## 2.0.0-transitional-019
+
+`StatefulActor` is no longer supported and instead more convenient storage facet approach was backported from 2.x to transitional branch. Replacing old code to a storage facet is easy. 
+1. Re-implement legacy `ActorStorageProvider (IStorageProvider)` interface as `IGrainStorage`. The new api is very clear and concise.
+
+```cs
+
+public class TestState
+{
+    public string Data;
+}
+
+public class TestStorageProvider : IGrainStorage
+{
+    public Task ReadStateAsync(string actorType, GrainReference grainReference, IGrainState grainState)
+    {
+        var state = new TestState {Data = $"fromStorage-{actorType}-{grainReference.GetPrimaryKeyString()}"};
+        grainState.State = state;
+        ...
+    }
+
+    public Task WriteStateAsync(string grainType, GrainReference grainReference, IGrainState grainState) ...
+    public Task ClearStateAsync(string grainType, GrainReference grainReference, IGrainState grainState) ...
+}
+```
+
+2. Register it with `IServiceCollection` as `.AddSingletonNamedService<IGrainStorage>("xxx", (sp, name) => new XXXStorageProvider(name)));`
+3. Make sure your actor constructor accepts `IStorage<TState>` as parameter and mark it with `[UseStorageProvider("xxx")]` attribute. At run-time, when ctor is resolved the runtime will inject the state storage bridge using the name of the storage provider specified by the attribute. It will also automatically pre-load the state by reading it from storage before activating the actor.
+
+```cs
+public class TestActor : Actor, ITestActor
+{
+    readonly IStorage<TestState> storage;
+
+    public TestActor([UseStorageProvider("test")] IStorage<TestState> storage) => 
+        this.storage = storage;
+    ...
+```
+
+
+
+
+For complete example check out this [test](https://github.com/OrleansContrib/Orleankka/blob/9e59d24d60a888fb5a1852499e228f1b3d98b930/Source/Orleankka.Tests/Features/Storage_provider_facet.cs)
