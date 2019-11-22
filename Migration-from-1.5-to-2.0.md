@@ -421,7 +421,7 @@ public class TestActorMiddleware : ActorMiddleware
 ```
 ## MIGRATION NOTES ON THE JUMP TO 2.4.4
 
-This is the first 2.x release of Orleankka you can jump to after you've completed migration through all of the transitional releases. It will demand Orleans 2.4.4 since it will contain the important patch for `TypeCodeOverride` [bug](https://github.com/dotnet/orleans/issues/6114#issuecomment-554394222). This version of Orleankka will feature additional `Orleankka.Legacy.Runtime` package containing some of 1.x api and features to further smooth your migration.
+This is the first 2.x release of Orleankka you can jump to after you've completed migration through all of the transitional releases. It will demand Orleans 2.4.4 since it will contain the important patch for `TypeCodeOverride` [bug](https://github.com/dotnet/orleans/issues/6114#issuecomment-554394222). This version of Orleankka will feature an additional package containing some of 1.x api and features to further smooth your migration.
 
 ### 1st thing after upgrade
 
@@ -429,16 +429,16 @@ This is the first 2.x release of Orleankka you can jump to after you've complete
 
 ### Fixing broken actor code
 
-**Interface**: `IActor` -> `IActorGrain`
-**Implementation**: import `using Orleankka.Legacy.Runtime;` namespace where `Actor` class is defined
+- **Interface**: `IActor` -> `IActorGrain`
+- **Implementation**: import `using Orleankka.Legacy.Runtime;` namespace where `Actor` class is defined
 
 ### Fixing broken configuration code
 
 TODO: Add links to examples!
 
-Just use the native Orleans configuration approach with `SiloHostBuilder`\`ClientBuilder` (check Orleans docs or numerous examples in Orleannka repository). For embedded setup - use `DirectClient` support from Orleans. TODO: Embedded example?
+Just use the native Orleans configuration approach with `SiloHostBuilder`/`ClientBuilder` (check Orleans docs or numerous examples in Orleannka repository). For embedded setup - use `DirectClient` support from Orleans. TODO: Embedded example?
 
-The only additional thing you need to do is to add a call to`UseOrleankka()` extension method to your fluent silo/client configuration builder and it should be the last call. Check `Getting Started` [section](http://orleanscontrib.github.io/Orleankka/articles/intro/getting-started-csharp.html). Since you will be migrating from legacy 1.x, once you import `Orleankka.Legacy` namespace, to enable legacy features you will need to invoke the hook with additional parameter - `UseOrleankka(enableLegacyFeatures = true)`.
+The only additional thing you need to do is to add a call to `UseOrleankka()` extension method to your fluent silo/client configuration builder and it should be the last call. Check `Getting Started` [section](http://orleanscontrib.github.io/Orleankka/articles/intro/getting-started-csharp.html). Since you will be migrating from legacy 1.x, once you import `Orleankka.Legacy` namespace, to enable legacy features you will need to invoke the hook with additional parameter - `UseOrleankka(enableLegacyFeatures = true)`.
 
 Other issues/changes:
 - Were still configuring Orleans with `ClientConfiguration`/`ClusterConfiguration` ??? -> supported 
