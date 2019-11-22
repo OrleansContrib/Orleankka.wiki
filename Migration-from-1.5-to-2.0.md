@@ -199,7 +199,18 @@ In this version, the `Autorun` feature has been removed. Hopefully, nobody was u
 `Bootstrapper` is gone in favor of native startup tasks (silo lifecycle participants). For more information check Orleans [docs](http://dotnet.github.io/orleans/Documentation/clusters_and_clients/silo_lifecycle.html#example). In short, to replace the functionality of `Bootstrapper` use `AddStartupTask` extension method available for `ISiloHostBuilder`. To get an instance of `IActorSystem` use `IServiceProvider` which is passed as a parameter to a startup task (ie `services.GetService<IActorSystem>()`.
 
 ## 2.0.0-transitional-016
+
 `[KeepAlive]` was removed in favor of native configuration setting. Check how to configure grain collection age on per-type basis in Orleans [docs](http://dotnet.github.io/orleans/Documentation/clusters_and_clients/configuration_guide/activation_garbage_collection.html#configuration) or see example [here](https://github.com/OrleansContrib/Orleankka/blob/4715f1980eba3f3e5a0df10627427487952680e6/Source/Orleankka.Tests/Testing/TestActions.cs#L60-L64).
+
+**WARNING**: Unfortunately, there is a minor bug in this release that you should be aware of. For this to work properly you need to specify an actor type name in a special way. For, example if you have `MyActor` actor class which implements `IMyActor` actor interface you need to configure GC like this:
+
+```cs
+o.ClassSpecificCollectionAge[$"Fun.{typeof(IMyActor).FullName}"] = TimeSpan.FromMinutes(2);
+```
+
+Here, the full name of the actor interface is used rather than the full name of the actor class (major deviation from standard configuration), plus the `Fun.` suffix which together makes the correct full path of auto-generated grain shell class.
+
+**NOTE**: Migration to Orleankka 2.x final would require revisiting this configuration, changing keys to be a full path of a grain class (as per Orleans [docs](http://dotnet.github.io/orleans/Documentation/clusters_and_clients/configuration_guide/activation_garbage_collection.html#configuration)).
 
 ## 2.0.0-transitional-017
 
