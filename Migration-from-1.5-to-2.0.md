@@ -349,3 +349,81 @@ class TestActor : Actor, ITestActor
 ```
 
 Note, there is a special helper method used to extract the message from `InvokeMethodRequest` and fulfill the predicate. It works with all kinds of requests, including messages received via streams. It also features automatic unwrapping of Immutable.
+
+## 2.0.0-transitional-021
+
+This is the last transitional release. It aligns interceptors api between 1.x and 2.x. `ActorRefInvoker` and `ActorInvoker` were replaced with `ActorRefMiddleware` and `ActorMiddleware` respectively. The main difference is that middlewares have uniform api and actor lifecycle events and reminder messages are delivered as messages (`Activate`/`Deactivate`/`Reminder`) instead of being method callbacks as in old api.
+
+```cs
+/// BEFORE
+
+public interface IActorInvoker
+{
+    Task<object> OnReceive(Actor actor, object message);
+    Task OnReminder(Actor actor, string id);
+
+    Task OnActivate(Actor actor);
+    Task OnDeactivate(Actor actor);
+}
+
+public class TestActorInterceptionInvoker : ActorInvoker
+{
+    public override Task<object> OnReceive(Actor actor, object message)
+    {
+        if (message is Foo)
+        {
+            Log.Error($"Intercepted poison message destined to {actor.GetType()}:{actor.Id}");
+            throw new InvalidOperationException("foo is not allowed");
+        }
+
+        return base.OnReceive(actor, message);
+    }
+
+    public override async Task OnActivate(Actor actor)
+    {        
+        await base.OnActivate(actor);
+        Log.Info($"{actor.GetType()}:{actor.Id} activated");
+    }
+}
+
+```
+
+```cs
+/// AFTER
+
+public interface IActorMiddleware
+{
+    Task<object> Receive(Actor actor, object message, Receive receiver);
+}
+
+public class TestActorMiddleware : ActorMiddleware
+{
+    public override Task<object> Receive(Actor actor, object message, Receive receiver)
+    {
+        switch (message)
+        {
+            case Foo _:
+                Log.Error($"Intercepted poison message destined to {actor.GetType()}:{actor.Id}");              
+                throw new InvalidOperationException("foo is not allowed");
+
+            case Bar _:
+                Log.Warning($"Bailing out silently for Bar message destined to {actor.GetType()}:{actor.Id}");              
+                return null;
+
+            case Activate _:
+                Log.Info($"{actor.GetType()}:{actor.Id} activated");
+                break;
+        }
+
+        return Next.Receive(actor, message, receiver);
+    }
+}
+```
+
+As with the previous api you can register type-specific middlewares via configuration (specifying base type does work also).
+
+```cs
+    .ActorMiddleware(typeof(TestActorBase), new TestActorMiddleware())
+```
+
+NOTE: If you want to stub the result of successful `Receive` operation you can return a special `Done` message, instead of returning the `null`.
