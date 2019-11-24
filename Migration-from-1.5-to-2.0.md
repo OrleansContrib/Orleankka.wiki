@@ -89,7 +89,7 @@ public class Api : Actor, IApi {}
 
 ```
 
-That is it. You will need to repeat it for every actor interface/pair in your project. Be careful to not misuse the numbers. Don't make any other changes before completing this procedure. 
+That is it. You will need to repeat it for every actor interface/pair in your project. Be careful to not misuse the numbers. Make sure that both the interface and the class are declared as public. Don't make any other changes before completing this procedure. 
 
 **NOTE:** If you'll be introducing new actor types while on this version do not forget to repeat this process for them or you may run into troubles later. The better approach will be to use TypeCodeOverride from the beginning. Just fabricate any unique integer, the number doesn't really matter, it just needs to be unique. May save you from troubles in the future.
 
