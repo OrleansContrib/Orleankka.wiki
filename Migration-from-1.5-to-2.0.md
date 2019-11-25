@@ -46,7 +46,7 @@ Incomplete api change release you need to skip and go directly to 010
 
 ## 2.0.0-transitional-010
 
-Migrating to this version will make most of your efforts since it brings you closer the one of the major breaking changes that was done in Orleankka 2.x - removal of code generation for grain interfaces and classes. If you try to migrate to Orlenkka 2.x final by skipping this version it may have severe effects on your production environment so you should be aware why it's important. 
+Migrating to this version will make most of your efforts since it brings you closer to the one of the major breaking changes that were done in Orleankka 2.x - removal of code generation for grain interfaces and classes. If you try to migrate to Orleankka 2.x final by skipping this version it may have severe effects on your production environment so you should be aware why it's important. 
 
 ### Introduction
 
