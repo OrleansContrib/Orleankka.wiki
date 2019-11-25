@@ -575,7 +575,7 @@ static async Task<IClientActorSystem> Connect(int retries = 0, TimeSpan? retryTi
             }
 
             Console.WriteLine(
-                $"Can't connect to cluster: '{ex.Message}'. +
+                $"Can't connect to cluster: '{ex.Message}'." +
                 $"Trying again in {(int)retryTimeout.Value.TotalSeconds} seconds ...");
 
             await Task.Delay(retryTimeout.Value);
