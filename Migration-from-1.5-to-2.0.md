@@ -507,8 +507,86 @@ To enable support for legacy features such as declarative stream subscriptions a
 
 #### Client
 
-- Client connect loop? TODO: Explain. Example.
+The client configuration is similarly done with the help of native `ClientBuilder` and available extension methods.
+
+```cs
+/// BEFORE
+
+var system = ActorSystem.Configure()
+    .Client()
+    .Builder(b => b.Configure<ClusterOptions>(options =>
+        {
+            options.ClusterId = "test";
+            options.ServiceId = "test";
+        })
+        .UseLocalhostClustering()
+        .AddSimpleMessageStreamProvider("sms"))
+    .Assemblies(typeof(IMyActor).Assembly)
+    .Done();
+
+await system.Connect(retries: 5);  // <-- this piece of cheese is moved
+```
+
+As with silo configuration, add `UseOrleankka()` and `UseOrleankkaLegacyFeatures()` at the end of setup. However, since Orleankka doesn't wrap Orleans anymore you will need to re-implement `Connect()` routine yourself. The following implementation is what suggested by Orleans team (you can find it in samples):
+
+
+```cs
+/// AFTER
+
+public static async Task Main()
+{
+  var system = await Connect(retries: 2);
+  ...
+}
+
+static async Task<IClientActorSystem> Connect(int retries = 0, TimeSpan? retryTimeout = null)
+{
+    if (retryTimeout == null)
+        retryTimeout = TimeSpan.FromSeconds(5);
+
+    while (true)
+    {
+        try
+        {
+            var client = new ClientBuilder()
+                .Configure<ClusterOptions>(options =>
+                {
+                    options.ClusterId = DemoClusterId;
+                    options.ServiceId = DemoServiceId;
+                })
+                .UseLocalhostClustering()
+                .ConfigureApplicationParts(x => x
+                    .AddApplicationPart(typeof(IChatUser).Assembly)
+                    .WithCodeGeneration())
+                .UseOrleankka()                             
+                .UseOrleankkaLegacyFeatures(o => o
+                    .AddSimpleMessageStreamProvider("sms"))
+                .Build();
+
+            await client.Connect();
+            return client.ActorSystem();  // <- extension method to get actor system 
+        }
+        catch (Exception ex)
+        {
+            if (retries-- == 0)
+            {
+                Console.WriteLine("Can't connect to cluster. Max retries reached.");
+                throw;
+            }
+
+            Console.WriteLine(
+                $"Can't connect to cluster: '{ex.Message}'. +
+                $"Trying again in {(int)retryTimeout.Value.TotalSeconds} seconds ...");
+
+            await Task.Delay(retryTimeout.Value);
+        }
+    }
+}
+```
+Check out how the reference to `IClientActorSystem` is returned by using an extension method on `ClientBuilder` which is just a shortcut for `services.GetService<IClientActorSystem>`.
 
 #### Embedded
 
-. For embedded setup - use `DirectClient` support from Orleans. TODO: Embedded example?
+For embedded setup, when both client and silo live in the same process - use direct client support from Orleans. Basically, you simply configure the silo using `SiloHostBuilder`, start it and then you can get a reference to `IClientActorSystem` by using the same extension method as is available for the client - `silo.ActorSystem()`.
+
+**Good luck and see you in 2020!**
