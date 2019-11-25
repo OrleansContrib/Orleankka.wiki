@@ -589,4 +589,4 @@ Check out how the reference to `IClientActorSystem` is returned by using an exte
 
 For embedded setup, when both client and silo live in the same process - use direct client support from Orleans. Basically, you simply configure the silo using `SiloHostBuilder`, start it and then you can get a reference to `IClientActorSystem` by using the same extension method as is available for the client - `silo.ActorSystem()`.
 
-**Good luck and see you in 2020!**
+**Good luck and see you in 2020** 😎 
