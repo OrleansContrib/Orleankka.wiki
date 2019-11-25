@@ -434,16 +434,81 @@ This is the first 2.x release of Orleankka you can jump to after you've complete
 
 ### Fixing broken configuration code
 
-TODO: Add links to examples!
+Orleankka 2.x does not wrap Orleans configuration builder anymore, but exists merely as an extension. So all setup is done via native Orleans configuration api, using either [`SiloHostBuilder`](http://dotnet.github.io/orleans/Documentation/clusters_and_clients/configuration_guide/server_configuration.html) or [`ClientBuilder`](http://dotnet.github.io/orleans/Documentation/clusters_and_clients/configuration_guide/client_configuration.html) respectively.
 
-Just use the native Orleans configuration approach with `SiloHostBuilder`/`ClientBuilder` (check Orleans docs or numerous examples in Orleannka repository). For embedded setup - use `DirectClient` support from Orleans. TODO: Embedded example?
+#### Server (silo host)
 
-The only additional thing you need to do is to add a call to `UseOrleankka()` extension method to your fluent silo/client configuration builder and it should be the last call. Check `Getting Started` [section](http://orleanscontrib.github.io/Orleankka/articles/intro/getting-started-csharp.html). Since you will be migrating from legacy 1.x, once you import `Orleankka.Legacy` namespace, to enable legacy features you will need to invoke the hook with additional parameter - `UseOrleankka(enableLegacyFeatures = true)`.
+In Orleankka 1.x configuration was done via extension methods on the `ActorSystemConfigurator` object. It then returned an instance of `ClusterActorSystem` which could be used to start, stop or dispose the silo host.
 
-Other issues/changes:
-- Were still configuring Orleans with `ClientConfiguration`/`ClusterConfiguration` ??? -> supported 
- with `AddLegacyClusterConfigurationSupport()` extension method
+```cs
+/// BEFORE
+
+var system = ActorSystem.Configure()
+    .Cluster()
+    .Builder(b => b
+        .Configure<ClusterOptions>(options =>
+        {
+            options.ClusterId = "test";
+            options.ServiceId = "test";
+        })
+        .UseLocalhostClustering()
+        .AddSimpleMessageStreamProvider("sms")
+        .AddMemoryGrainStorage("PubSubStore"))
+    .Assemblies(
+        typeof(Join).Assembly, 
+        Assembly.GetExecutingAssembly())
+    .Done();
+
+system.Start().Wait();
+```
+
+In Orleankka 2.x configuration is done solely by using extension methods on the `SiloHostBuilder` class. Assemblies and services are registered using this builder, and all of the configuration options as well. The only twist is to enable Orleankka you need to call `UseOrleankka(Action<ClusterOptions> configure)` extension method at the very end of the setup (this is required so we can grab previously registered assemblies with actors). All further configuration which is particular to Orleankka is available via `ClusterOptions` object passed as the parameter to configuration callback.
+
+```cs
+/// AFTER
+
+var host = new SiloHostBuilder()
+    .Configure<ClusterOptions>(options =>
+    {
+        options.ClusterId = "test";
+        options.ServiceId = "test";
+    })
+    .UseLocalhostClustering()
+    .AddSimpleMessageStreamProvider("sms")
+    .AddMemoryGrainStorage("PubSubStore")    
+    .ConfigureApplicationParts(x => x
+        .AddApplicationPart(Assembly.GetExecutingAssembly())
+        .AddApplicationPart(typeof(IMyActor).Assembly)
+        .AddApplicationPart(typeof(MemoryGrainStorage).Assembly)
+        .WithCodeGeneration()) // <--- important
+    .UseOrleankka(x => x       // <--- enable Orleankka
+        .ActorMiddleware(new LoggingMiddleware()))
+    .Build();
+
+await host.StartAsync();
+```
+
+Pay attention to the line right just after all assemblies are added. The `.WithCodeGeneration())` will turn on a run-time proxy and serializer code generation, required for Orleankka to work properly. 
+
+To enable support for legacy features such as declarative stream subscriptions and old actor behavior apis, add another extension method right after the one which originally enables Orleankka. Then configure the client in the same way.
+
+```cs
+    .UseOrleankka(x => x 
+        .ActorMiddleware(new LoggingMiddleware()))
+    .UseOrleankkaLegacyFeatures(x => x               // <--- enable Orleankka legacy features
+        .AddSimpleMessageStreamProvider("sms")       // <--- hook declarative stream subscriptions
+        .RegisterPersistentStreamProviders("aqp"));  // <--- hook declarative stream subscriptions
+    .Build();
+```
+- If you've been configuring Orleans with xml-based `ClientConfiguration`/`ClusterConfiguration` (cmon, it's impossible :) you can still do it with `AddLegacyClusterConfigurationSupport()` extension method. But it's better to invest a fraction of  a time in replacing it with programmatic configuration 
 - `UseSimpleMessageStreamProvider` renamed to `AddSimpleMessageStreamProvider` method you can find on `LegacyOrleankkaClusterOptions` class
+
+**WARNING**: Don't forget to change keys used to specify type-specific grain collection options to be a full path of a grain class (as per Orleans docs). Warned in [this](https://github.com/OrleansContrib/Orleankka/wiki/Migration-from-1.5-to-2.0/_edit#200-transitional-016) release.
+
+#### Client
+
 - Client connect loop? TODO: Explain. Example.
 
-WARNING: Don't forget to change keys used to specify type-specific grain collection options to be a full path of a grain class (as per Orleans docs). Warned in [this](https://github.com/OrleansContrib/Orleankka/wiki/Migration-from-1.5-to-2.0/_edit#200-transitional-016) release.
+#### Embedded
+
+. For embedded setup - use `DirectClient` support from Orleans. TODO: Embedded example?
