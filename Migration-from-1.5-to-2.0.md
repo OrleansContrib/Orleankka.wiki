@@ -12,6 +12,8 @@ After each transition (transitional version upgrade), run all tests, check on st
 
 There no api changes here except minor configuration differences. This is basically Orleankka 1.5 compiled against Orleans 2.0.3. 
 
+**WARNING:** Do not update Orleans > 2.0.3 up until transitional-010.
+
 - New `Builder(Action<ISiloHostBuilder>)` and `Builder(Action<IClientBuilder>)` methods on `ClusterActorSystem` and `ClientActorSystem` respectively. All of the latest configuration extensions in Orleans are done against those interfaces. For example OrleansDashboard registration is done via `ISiloHostBuilder` extension method.
 - `force` argument was removed from `ClusterActorSystem.Stop()` 
 - If you were using `ClusterConfiguration.AddMemoryStorageProvider("MemoryStore")` extension, in Orleans 2.0 it is an extension to `ISiloHostBuilder`. In this version `UseInMemoryGrainStore` extension was added to `ClusterActorSystem` to replicate this functionality
@@ -48,6 +50,8 @@ Incomplete api change release you need to skip and go directly to 010
 
 Migrating to this version will make most of your efforts since it brings you closer to the one of the major breaking changes that were done in Orleankka 2.x - removal of code generation for grain interfaces and classes. If you try to migrate to Orleankka 2.x final by skipping this version it may have severe effects on your production environment so you should be aware why it's important. 
 
+**ATTENTION:** Simultaneously update Orleans to 2.4.4 (and keep it until the end of the transition to Orleankka 2.x final) as starting from that version it contains critical [patch](https://github.com/dotnet/orleans/issues/6114) required for this and any subsequent transitional releases to work properly.
+
 ### Introduction
 
 As you may know the standard way in Orleans to implement actors is to create a grain interface with methods and grain class that implements it. Then clients can invoke actor code by calling methods on this interface. This makes sense for Orleans object-oriented model of communication but not so much for Orleankka's functional actor api. Orleankka is message-based and all actor interfaces have the same shape - just a few standard methods taking single object argument (message) as a parameter. I thought why creating all these interfaces if they equal, we can just codegen those at runtime! 
@@ -61,8 +65,6 @@ So I made a decision to fix this situation and in 2.x version of Orleankka get r
 Now the only safe way to migrate live cluster from 1.x to 2.0 is to have the exact same interface/class names/paths as were auto-generated. Otherwise, the message routing will be broken until full cluster update. But what's more critical is that external services such as reminder service may store grain identity and they will be permanently broken delivering messages into a void. At the moment Orleans services don't provide an api to fix the aftermath, but luckily for all 1.x users there exists a workaround - `TypeCodeOverride`. 
 
 ### The (grand) FIX
-
-ATTENTION: At the time of writing this (11/15/2019) Orleans codegen has bug in `TypeCodeOverride` handling - it ignores negative values but they are possible. Check this [issue](https://github.com/dotnet/orleans/issues/6114) for current status.
 
 In Orleans, the actual identity of a grain interface or class is just an integer code, a hash computed from the full path (name). Since being a calculated hash it's possible to run into hash collisions and so Orleans team wisely added support for overriding the hash by placing special `TypeCodeOverride` on the grain interface/class.  
 
