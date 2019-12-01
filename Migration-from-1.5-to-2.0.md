@@ -12,8 +12,6 @@ After each transition (transitional version upgrade), run all tests, check on st
 
 There no api changes here except minor configuration differences. This is basically Orleankka 1.5 compiled against Orleans 2.0.3. 
 
-**WARNING:** Do not update Orleans > 2.0.3 up until transitional-010.
-
 - New `Builder(Action<ISiloHostBuilder>)` and `Builder(Action<IClientBuilder>)` methods on `ClusterActorSystem` and `ClientActorSystem` respectively. All of the latest configuration extensions in Orleans are done against those interfaces. For example OrleansDashboard registration is done via `ISiloHostBuilder` extension method.
 - `force` argument was removed from `ClusterActorSystem.Stop()` 
 - If you were using `ClusterConfiguration.AddMemoryStorageProvider("MemoryStore")` extension, in Orleans 2.0 it is an extension to `ISiloHostBuilder`. In this version `UseInMemoryGrainStore` extension was added to `ClusterActorSystem` to replicate this functionality
