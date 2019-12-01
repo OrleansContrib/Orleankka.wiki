@@ -8,7 +8,7 @@ Start from `2.0.0-transitional-004` and then update iteratively. Each new transi
 
 After each transition (transitional version upgrade), run all tests, check on staging environment, deploy on production. That will make troubleshooting and in case of problems rollback, easier.
 
-## 2.0.0-transitional-002
+## 2.0.0-transitional-004
 
 There no api changes here except minor configuration differences. This is basically Orleankka 1.5 compiled against Orleans 2.0.3. 
 
@@ -25,26 +25,6 @@ There no api changes here except minor configuration differences. This is basica
 If you use declarative stream subcriptions feature you need to:
 - For TCP streaming (SMS), use `UseSimpleMessageStreamProvider("sms", o => o.Configure(x => x.FireAndForgetDelivery = false));` method
 - For azure queue streams or any other persistent streams (event hub, etc) - use native registration methods on `ISiloHostBuilder` and `IClientBuilder` respectively. Then register names of the providers in cluster actor system by using `RegisterPersistentStreamProviders("name1", "name2")` method. See example for azure queue stream provider [here](https://github.com/OrleansContrib/Orleankka/blob/8a92d2d37c166e1b25ab2b929694fc719329888f/Source/Orleankka.Tests/Testing/TestActions.cs#L48)  
-
-## 2.0.0-transitional-003
-
-Dashboard integration was fixed and fully tested against 2.0.5
-
-## 2.0.0-transitional-004
-
-Fixed weird issue with orleans codegen not being able to find auto-generated interface assembly
-
-## 2.0.0-transitional-007
-
-Added support for using multiple clients with different set of actor interfaces in the same process
-
-## 2.0.0-transitional-008
-
-Minor bugfix release you can skip and go directly to 010
-
-## 2.0.0-transitional-009
-
-Incomplete api change release you need to skip and go directly to 010
 
 ## 2.0.0-transitional-010
 
