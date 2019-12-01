@@ -8,6 +8,10 @@ Start from `2.0.0-transitional-004` and then update iteratively. Each new transi
 
 After each transition (transitional version upgrade), run all tests, check on staging environment, deploy on production. That will make troubleshooting and in case of problems rollback, easier.
 
+### Version for ASP.NET web projects
+
+It was [revealed](https://github.com/OrleansContrib/Orleankka/issues/165) that bug was introduced in `transitional-004` which exists in all transitional versions but it only manifests itself in scenarios where Orleankka client/silo is hosted within ASP.NET web application project. If that is your case, please use an alternative string of releases suffixed as `wapfix` (i.e. `2.0.0-transitional-wapfix-004`).
+
 ## 2.0.0-transitional-004
 
 There no api changes here except minor configuration differences. This is basically Orleankka 1.5 compiled against Orleans 2.0.3. 
