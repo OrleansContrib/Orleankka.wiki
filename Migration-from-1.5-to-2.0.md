@@ -171,11 +171,30 @@ As a consequence of actor type removal, all of the `ActorSystem` extension metho
 
 ## 2.0.0-transitional-013
 
-This release removes support for `RequestOrigin` info and respectively removes support for sending messages to self via `ActorBehavior.Fire`. The added value of `Fire` was automatic recognition of a situation when a message needs to be sent via `Self` or could just be handled directly. Basically, it was detecting the case when code was running inside a timer callback. This was handy but the complexity of intrisic mechanics wasn't warranting the presence of this feature. So no more magic. To replace the semantics of `Fire` use `Self.Ask<>/Tell/Notify` when inside timer callback, otherwise call `ActorBehavior.HandleReceive` directly.
+This release removes support for `RequestOrigin` info and respectively removes support for sending messages to self via `ActorBehavior.Fire`. The added value of `Fire` was automatic recognition of a situation when a message needs to be sent via `Self` or could just be handled directly. Basically, it was detecting the case when code was running inside a timer callback. This was handy but the complexity of intrisic mechanics wasn't warranting the presence of this feature. So no more magic. To replace the semantics of `Fire` use `Self.Ask<>/Tell/Notify` when inside timer callback (see example below), otherwise call `ActorBehavior.HandleReceive` directly.
+
+```cs
+public async Task FireSelf(object message)
+{
+    var sender = Behavior.Current;
+    
+    try
+    {
+        await Self.Tell(message);
+    }
+    catch (UnhandledMessageException) when (sender != Behavior.Current)
+    {
+        Log.Warning(
+            "Message `{message}` sent to the self from the behavior `{sender}` was unhandled. " +
+            "Perhaps due to the current behavior `{current}` being different (ie switched). Ignoring ...",
+            message.GetType(), sender, Behavior.Current);
+    }
+}
+```
 
 ### Other notable changes
 
-`ActorBehaviorExtensions` used for mocking/testing behaviors were removed from `TestKit`. Now you can call `HandleActivate`/`HandleDeactivate`/`HandleReceive`/`HandleReminder` directly on actor behavior.
+`ActorBehaviorExtensions` used for mocking/testing behaviors were removed from `TestKit`. Now you can call `HandleActivate`/`HandleDeactivate`/`HandleReceive`/`HandleReminder` directly on actor behavior. Also, to test messages sent to the self, simply cast `Self` to `ActorRefMock` and use it to set/check expectations.
 
 ## 2.0.0-transitional-014
 
