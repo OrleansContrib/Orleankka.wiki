@@ -210,7 +210,9 @@ In this version, the `Autorun` feature has been removed. Hopefully, nobody was u
 **WARNING**: Unfortunately, there is a minor bug in this release that you should be aware of. For this to work properly you need to specify an actor type name in a special way. For, example if you have `MyActor` actor class which implements `IMyActor` actor interface you need to configure GC like this:
 
 ```cs
-o.ClassSpecificCollectionAge[$"Fun.{typeof(IMyActor).FullName}"] = TimeSpan.FromMinutes(2);
+builder.Configure<GrainCollectionOptions>(o => o
+    .ClassSpecificCollectionAge[$"Fun.{typeof(IMyActor).FullName}"] = 
+        TimeSpan.FromMinutes(2));
 ```
 
 Here, the full name of the actor interface is used rather than the full name of the actor class (major deviation from standard configuration), plus the `Fun.` suffix which together makes the correct full path of auto-generated grain shell class.
@@ -228,7 +230,8 @@ public class KeepAliveAttribute : Attribute
 // on ISiloHostBuilder
 builder.Configure<GrainCollectionOptions>(o =>
 {
-    var actors = Assembly.GetExecutingAssembly().GetTypes().Where(x => typeof(Actor).IsAssignableFrom(x) && !x.IsAbstract);
+    var actors = Assembly.GetExecutingAssembly().GetTypes()
+        .Where(x => typeof(Actor).IsAssignableFrom(x) && !x.IsAbstract);
     foreach (var each in actors)
     {
         var att = each.GetCustomAttribute<KeepAliveAttribute>();
@@ -239,7 +242,8 @@ builder.Configure<GrainCollectionOptions>(o =>
         var mm = att.Minutes;
 
         var @interface = ActorInterface.Of(each);
-        o.ClassSpecificCollectionAge[$"Fun.{@interface.FullName}"] = TimeSpan.FromMinutes(mm + hh * 60);
+        o.ClassSpecificCollectionAge[$"Fun.{@interface.FullName}"] = 
+            TimeSpan.FromMinutes(mm + hh * 60);
     }
 });
 
