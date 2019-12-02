@@ -194,7 +194,7 @@ public async Task FireSelf(object message)
 
 ### Other notable changes
 
-`ActorBehaviorExtensions` used for mocking/testing behaviors were removed from `TestKit`. Now you can call `HandleActivate`/`HandleDeactivate`/`HandleReceive`/`HandleReminder` directly on actor behavior. Also, to test messages sent to the self, simply cast `Self` to `ActorRefMock` or acquire via mock runtime (`runtime.System.MockActorOf<IMigrationManager>("XXX")`) and use it to set/check expectations.
+`ActorBehaviorExtensions` used for mocking/testing behaviors were removed from `TestKit`. Now you can call `HandleActivate`/`HandleDeactivate`/`HandleReceive`/`HandleReminder` directly on actor behavior. As an alternative, you may simply copy code for those extension methods into your project. Also, to test messages sent to the self, simply cast `Self` to `ActorRefMock` or acquire via mock runtime (`runtime.System.MockActorOf<IMigrationManager>("XXX")`) and use it to set/check expectations.
 
 ## 2.0.0-transitional-014
 
@@ -214,6 +214,36 @@ o.ClassSpecificCollectionAge[$"Fun.{typeof(IMyActor).FullName}"] = TimeSpan.From
 ```
 
 Here, the full name of the actor interface is used rather than the full name of the actor class (major deviation from standard configuration), plus the `Fun.` suffix which together makes the correct full path of auto-generated grain shell class.
+
+Alternatively, you may recreate this attribute in your project using the sample code below:
+
+```cs
+[AttributeUsage(AttributeTargets.Class)]
+public class KeepAliveAttribute : Attribute
+{
+    public int Hours { get; set; }
+    public int Minutes { get; set; }
+}
+
+// on ISiloHostBuilder
+builder.Configure<GrainCollectionOptions>(o =>
+{
+    var actors = Assembly.GetExecutingAssembly().GetTypes().Where(x => typeof(Actor).IsAssignableFrom(x) && !x.IsAbstract);
+    foreach (var each in actors)
+    {
+        var att = each.GetCustomAttribute<KeepAliveAttribute>();
+        if (att == null)
+            continue;
+
+        var hh = att.Hours;
+        var mm = att.Minutes;
+
+        var @interface = ActorInterface.Of(each);
+        o.ClassSpecificCollectionAge[$"Fun.{@interface.FullName}"] = TimeSpan.FromMinutes(mm + hh * 60);
+    }
+});
+
+```
 
 **NOTE**: Migration to Orleankka 2.x final would require revisiting this configuration, changing keys to be a full path of a grain class (as per Orleans [docs](http://dotnet.github.io/orleans/Documentation/clusters_and_clients/configuration_guide/activation_garbage_collection.html#configuration)).
 
