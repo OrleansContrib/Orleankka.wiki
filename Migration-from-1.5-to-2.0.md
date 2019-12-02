@@ -194,7 +194,7 @@ public async Task FireSelf(object message)
 
 ### Other notable changes
 
-`ActorBehaviorExtensions` used for mocking/testing behaviors were removed from `TestKit`. Now you can call `HandleActivate`/`HandleDeactivate`/`HandleReceive`/`HandleReminder` directly on actor behavior. Also, to test messages sent to the self, simply cast `Self` to `ActorRefMock` and use it to set/check expectations.
+`ActorBehaviorExtensions` used for mocking/testing behaviors were removed from `TestKit`. Now you can call `HandleActivate`/`HandleDeactivate`/`HandleReceive`/`HandleReminder` directly on actor behavior. Also, to test messages sent to the self, simply cast `Self` to `ActorRefMock` or acquire via mock runtime (`runtime.System.MockActorOf<IMigrationManager>("XXX")`) and use it to set/check expectations.
 
 ## 2.0.0-transitional-014
 
