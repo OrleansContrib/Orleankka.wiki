@@ -253,7 +253,48 @@ builder.Configure<GrainCollectionOptions>(o =>
 
 ## 2.0.0-transitional-017
 
-`Sticky` actors feature has been removed. What was that for? Previously, if you put `[Sticky]` attribute on the actor the runtime was making sure that once this actor is activated it will stick into memory forever, ie will be alive all the time. This was done by setting infinite grain collection age for this actor type and by registering (and handling) upon actor activation a special reminder (with a minimum allowed frequency), which was creating the illusion of *stickiness*. It was a handy feature for all sorts of pollers, per-silo caches. etc but it's nothing special and could be easily replicated by few lines of code. Chek example [here](https://github.com/OrleansContrib/Orleankka/blob/1958dba85a2e862c72492c59555ec1e311c91456/Source/Orleankka.Tests/Features/Sticky_actors.cs).
+`Sticky` actors feature has been removed. What was that for? Previously, if you put `[Sticky]` attribute on the actor the runtime was making sure that once this actor is activated it will stick into memory forever, ie will be alive all the time. This was done by setting infinite grain collection age for this actor type and by registering (and handling) upon actor activation a special reminder (with a minimum allowed frequency), which was creating the illusion of *stickiness*. It was a handy feature for all sorts of pollers, per-silo caches. etc but it's nothing special and could be easily replicated by few lines of code. Check example [here](https://github.com/OrleansContrib/Orleankka/blob/1958dba85a2e862c72492c59555ec1e311c91456/Source/Orleankka.Tests/Features/Sticky_actors.cs).
+
+As an alternative, this functionality could be replicated by using an interceptor (actor invoker). This will reduce the amount of repetitive code (DRY):
+
+```cs
+/// interceptor
+public class StickyHandler : ActorInvoker
+{
+    const string StickyReminderName = "##sticky##";
+
+    public StickyHandler(IActorInvoker next = null)
+        : base(next)
+    {}
+
+    public override async Task OnActivate(Actor actor)
+    {
+        var period = TimeSpan.FromMinutes(1);
+        await actor.Reminders.Register(StickyReminderName, period, period);
+        await base.OnActivate(actor);
+    }
+
+    public override async Task OnReminder(Actor actor, string id)
+    {
+        if (id == StickyReminderName)
+            return;
+
+        await base.OnReminder(actor, id);
+    }
+}
+
+/// apply to an actor
+[Invoker("sticky")]
+[TypeCodeOverride(-1483810351)]
+public class AccountingFeedPoller : Actor, IAccountingFeedPoller
+{}
+
+/// register invoker
+var config = ActorSystem.Configure()
+     .Cluster
+     .ActorInvoker("sticky", new StickyHandler());
+```
+
 
 ## 2.0.0-transitional-018
 
