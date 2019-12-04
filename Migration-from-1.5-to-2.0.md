@@ -30,7 +30,7 @@ If you use declarative stream subcriptions feature you need to:
 
 ## 2.0.0-transitional-010
 
-Migrating to this version will make most of your efforts since it brings you closer to the one of the major breaking changes that were done in Orleankka 2.x - removal of code generation for grain interfaces and classes. If you try to migrate to Orleankka 2.x final by skipping this version it may have severe effects on your production environment so you should be aware why it's important. 
+Migrating to this version will make most of your efforts since it brings you closer to one of the major breaking changes that were done in Orleankka 2.x - removal of code generation for grain interfaces and classes. If you try to migrate to Orleankka 2.x final by skipping this version it may have severe effects on your production environment so you should be aware why it's important. 
 
 **ATTENTION:** Simultaneously update Orleans to 2.4.4 (and keep it until the end of the transition to Orleankka 2.x final) as starting from that version it contains critical [patch](https://github.com/dotnet/orleans/issues/6114) required for this and any subsequent transitional releases to work properly.
 
@@ -90,7 +90,7 @@ Beware, that while you didn't declare the custom actor interface the one was sti
 
 **TIP:** You can quickly extract an interface by using R#. Just place the cursor on actor class name and press Ctrl-Shift-R (Refactor This), then press X or select Extract Interface in the context menu. Make sure you didn't forget to specify IActor to be implemented by that custom interface. 
 
-**WARNING!** Even if you put the same type code that was associated with auto-generated interface, there still could be places where code was relying on serialized GrainReference string. This may lead to subtle bugs. As an example, while updating Orleankka test project, the introduction of explicit actor interfaces broke storage provider tests due to the changed grain reference key string. Previously, grain reference was having full type name in Fun. namespace as interface name, while the newly introduced interface was in a different namespace. If that is an issue just replicate the full path of auto-generated interface.
+**WARNING!** Even if you put the same type code that was associated with auto-generated interface, there still could be places where code was relying on serialized GrainReference string. This may lead to subtle bugs. As an example, while updating Orleankka test project, the introduction of explicit actor interfaces broke storage provider tests due to the changed grain reference key string. Previously, grain reference was having full type name in Fun. namespace as interface name, while the newly introduced interface was in a different namespace. We advise to migrate away from stock storage providers to your own before migrating to this version.
 
 ### ActorType("foo")
 
@@ -152,10 +152,11 @@ static class ActorTypeMap
        }
     }
 }
-
 ```
 
 Alternatively, you may introduce your own ActorType attribute and populate this map by scanning assemblies at startup. Choose your weapon!
+
+**WARNING!** This change may break stock storage providers, since the serialized grain reference string could be used as the storage key (AzureBlobStore)! We advise to migrate away from stock storage providers to your own before migrating to this version.
 
 ### Other notable api changes
 
@@ -366,47 +367,7 @@ Built-in dependency injection [works](https://github.com/OrleansContrib/Orleankk
 
 ## 2.0.0-transitional-019
 
-`StatefulActor` is no longer supported and instead more convenient storage facet approach was backported from 2.x to transitional branch. Replacing old code to a storage facet is easy. 
-1. Re-implement legacy `ActorStorageProvider (IStorageProvider)` interface as `IGrainStorage`. The new api is very clear and concise.
-
-```cs
-
-public class TestState
-{
-    public string Data;
-}
-
-public class TestStorageProvider : IGrainStorage
-{
-    public Task ReadStateAsync(string actorType, GrainReference grainReference, IGrainState grainState)
-    {
-        var state = new TestState {Data = $"fromStorage-{actorType}-{grainReference.GetPrimaryKeyString()}"};
-        grainState.State = state;
-        ...
-    }
-
-    public Task WriteStateAsync(string grainType, GrainReference grainReference, IGrainState grainState) ...
-    public Task ClearStateAsync(string grainType, GrainReference grainReference, IGrainState grainState) ...
-}
-```
-
-2. Register it with `IServiceCollection` as `.AddSingletonNamedService<IGrainStorage>("xxx", (sp, name) => new XXXStorageProvider(name)));`
-3. Make sure your actor constructor accepts `IStorage<TState>` as parameter and mark it with `[UseStorageProvider("xxx")]` attribute. At run-time, when ctor is resolved the runtime will inject the state storage bridge using the name of the storage provider specified by the attribute. It will also automatically pre-load the state by reading it from storage before activating the actor.
-
-```cs
-public class TestActor : Actor, ITestActor
-{
-    readonly IStorage<TestState> storage;
-
-    public TestActor([UseStorageProvider("test")] IStorage<TestState> storage) => 
-        this.storage = storage;
-    ...
-```
-
-
-
-
-For complete example check out this [test](https://github.com/OrleansContrib/Orleankka/blob/9e59d24d60a888fb5a1852499e228f1b3d98b930/Source/Orleankka.Tests/Features/Storage_provider_facet.cs)
+`StatefulActor` is no longer supported. We advise migrating away from stock storage providers to your own before migrating to this version.
 
 ## 2.0.0-transitional-020
 
