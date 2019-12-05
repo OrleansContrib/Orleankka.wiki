@@ -475,6 +475,14 @@ This is the first 2.x release of Orleankka you can jump to after you've complete
 
 - **Interface**: `IActor` -> `IActorGrain`
 - **Implementation**: import `using Orleankka.Legacy.Runtime;` namespace where `Actor` class is defined
+- `TimerService.Register(..)/Unregister(..)` now requires timer id. In 1.x there was an overload which used the callback function name as id, if not specified
+
+### Fixing broken test code
+
+There were multiple, but minor api changes to TestKit in 2.x compared to 1.x. Some into which I bumped after upgrade (there could be others):
+- in 2.x message-based timers were added, so in order to unit test callback-based timers, you need to cast returned `RecordedTimer` to `RecordedCallbackTimer` by using `.CallbackTimer()` method. Then you can get function pointer via `Callback()` property as it was previously
+
+Also, the change of visibility for `ActorBehavior` message handling methods mentioned [here](https://github.com/OrleansContrib/Orleankka/wiki/Migration-from-1.5-to-2.0#other-notable-changes) was not correctly backported to 2.4.4. Since this functionality is required to be able to unit test (legacy) actor behaviors, it was addressed by 2.4.5 patch release of`Orleankka.Runtime.Legacy` package.
 
 ### Fixing broken configuration code
 
