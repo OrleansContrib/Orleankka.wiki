@@ -460,6 +460,9 @@ public class TestActorMiddleware : ActorMiddleware
     }
 }
 ```
+
+Also, you will need to fix the middleware registration by using `ActorRefMiddleware(m)`/`ActorMiddleware(m)` methods on the `ClusterConfigurator`. For type-specific middlewares use respective method overloads.
+
 ## MIGRATION NOTES ON THE JUMP TO 2.4.4
 
 This is the first 2.x release of Orleankka you can jump to after you've completed migration through all of the transitional releases. It will demand Orleans 2.4.4 since it will contain the important patch for `TypeCodeOverride` [bug](https://github.com/dotnet/orleans/issues/6114#issuecomment-554394222). This version of Orleankka will feature an additional package containing some of 1.x api and features to further smooth your migration.
