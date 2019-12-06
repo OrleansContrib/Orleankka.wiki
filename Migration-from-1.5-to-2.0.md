@@ -463,7 +463,7 @@ public class TestActorMiddleware : ActorMiddleware
 
 Also, you will need to fix the middleware registration by using `ActorRefMiddleware(m)`/`ActorMiddleware(m)` methods on the `ClusterConfigurator`. For type-specific middlewares use respective method overloads.
 
-## MIGRATION NOTES ON THE JUMP TO 2.4.4
+## MIGRATION NOTES ON THE JUMP TO 2.4.5
 
 This is the first 2.x release of Orleankka you can jump to after you've completed migration through all of the transitional releases. It will demand Orleans 2.4.4 since it will contain the important patch for `TypeCodeOverride` [bug](https://github.com/dotnet/orleans/issues/6114#issuecomment-554394222). This version of Orleankka will feature an additional package containing some of 1.x api and features to further smooth your migration.
 
@@ -481,8 +481,6 @@ This is the first 2.x release of Orleankka you can jump to after you've complete
 
 There were multiple, but minor api changes to TestKit in 2.x compared to 1.x. Some into which I bumped after upgrade (there could be others):
 - in 2.x message-based timers were added, so in order to unit test callback-based timers, you need to cast returned `RecordedTimer` to `RecordedCallbackTimer` by using `.CallbackTimer()` method. Then you can get function pointer via `Callback()` property as it was previously
-
-Also, the change of visibility for `ActorBehavior` message handling methods mentioned [here](https://github.com/OrleansContrib/Orleankka/wiki/Migration-from-1.5-to-2.0#other-notable-changes) was not correctly backported to 2.4.4. Since this functionality is required to be able to unit test (legacy) actor behaviors, it was addressed by 2.4.5 patch release of`Orleankka.Runtime.Legacy` package.
 
 ### Fixing broken configuration code
 
