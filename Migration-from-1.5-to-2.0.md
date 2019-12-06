@@ -463,15 +463,13 @@ public class TestActorMiddleware : ActorMiddleware
 
 Also, you will need to fix the middleware registration by using `ActorRefMiddleware(m)`/`ActorMiddleware(m)` methods on the `ClusterConfigurator`. For type-specific middlewares use respective method overloads.
 
-## MIGRATION NOTES ON THE JUMP TO 2.4.4
+## MIGRATION NOTES ON THE JUMP TO 2.4.6
 
 This is the first 2.x release of Orleankka you can jump to after you've completed migration through all of the transitional releases. It will demand Orleans 2.4.4 since it will contain the important patch for `TypeCodeOverride` [bug](https://github.com/dotnet/orleans/issues/6114#issuecomment-554394222). This version of Orleankka will feature an additional package containing some of 1.x api and features to further smooth your migration.
 
 ### 1st thing after upgrade
 
 - Install `Orleankka.Legacy.Runtime` NuGet package to projects that have references to `Actor` class or do configure silo (ie silo host). 
-
-**ATTENTION:** Unfortunately, few minor bugs had slipped into legacy package release and were addressed by patch. Make sure that you reference version 2.4.6 of `Orleankka.Legacy.Runtime` package
 
 ### Fixing broken actor code
 
