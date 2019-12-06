@@ -471,7 +471,7 @@ This is the first 2.x release of Orleankka you can jump to after you've complete
 
 - Install `Orleankka.Legacy.Runtime` NuGet package to projects that have references to `Actor` class or do configure silo (ie silo host). 
 
-**ATTENTION:** Unfortunately, few minor bugs had slipped into legacy package release and were addressed by patch. Make sure that you reference version 2.4.5 of `Orleankka.Legacy.Runtime` package
+**ATTENTION:** Unfortunately, few minor bugs had slipped into legacy package release and were addressed by patch. Make sure that you reference version 2.4.6 of `Orleankka.Legacy.Runtime` package
 
 ### Fixing broken actor code
 
