@@ -34,6 +34,8 @@ Migrating to this version will make most of your efforts since it brings you clo
 
 **ATTENTION:** Simultaneously update Orleans to 2.4.4 (and keep it until the end of the transition to Orleankka 2.x final) as starting from that version it contains critical [patch](https://github.com/dotnet/orleans/issues/6114) required for this and any subsequent transitional releases to work properly.
 
+**BUG**: This version of Orleankka contains a specific bug (which retains until the last transitional version): you may run into a codegen failure upon startup if a first visible type in any of the assemblies you do register with Orleankka is a generic type. Just make it not first  (ie rename or make internal) :)
+
 ### Introduction
 
 As you may know the standard way in Orleans to implement actors is to create a grain interface with methods and grain class that implements it. Then clients can invoke actor code by calling methods on this interface. This makes sense for Orleans object-oriented model of communication but not so much for Orleankka's functional actor api. Orleankka is message-based and all actor interfaces have the same shape - just a few standard methods taking single object argument (message) as a parameter. I thought why creating all these interfaces if they equal, we can just codegen those at runtime! 
